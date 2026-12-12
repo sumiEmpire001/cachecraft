@@ -8,7 +8,7 @@ template<std::size_t N, std::size_t KeySize=32> class FixedLru {
  static_assert(N>0 && KeySize>1,"capacity and key size must be positive");
  struct Entry { char key[KeySize]{}; std::int64_t value=0; std::uint32_t age=0; bool used=false; };
  std::array<Entry,N> entries_{}; std::uint32_t clock_=0;
- static bool valid(const char* s){ if(!s||!*s)return false; return std::strnlen(s,KeySize)<KeySize; }
+ static bool valid(const char* s){ if(!s||!*s)return false; for(std::size_t i=0;i<KeySize;++i)if(s[i]=='\\0')return true; return false; }
  Entry* find(const char* k){ for(auto& e:entries_) if(e.used&&std::strcmp(e.key,k)==0)return &e; return nullptr; }
  public:
  bool set(const char* k,std::int64_t v){ if(!valid(k))return false; Entry* e=find(k); if(!e){ for(auto& x:entries_)if(!x.used){e=&x;break;} }
